@@ -51,8 +51,6 @@ concurrency:
 jobs:
   # ── Plan ──────────────────────────────────────────────────────────────────
   plan:
-    # A destroy dispatch must not run Plan in parallel against the same state.
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.action != 'destroy'
     name: Terraform Plan (${{ github.event.inputs.environment || 'dev' }})
     runs-on: ubuntu-latest
     defaults:
@@ -191,6 +189,7 @@ jobs:
 
   # ── Destroy ───────────────────────────────────────────────────────────────
   destroy:
+    needs: plan
     name: Terraform Destroy (${{ github.event.inputs.environment || 'dev' }})
     runs-on: ubuntu-latest
     if: |
